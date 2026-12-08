@@ -1,4 +1,4 @@
-# HMDP-Pro
+# HMDP-Pro-Max
 
 ## 1. 项目简介
 
