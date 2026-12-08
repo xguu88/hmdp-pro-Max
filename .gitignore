@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+target/
+.deploy/
+.idea/
+.vscode/
+*.iml
+*.log
+*.rdb
+*.aof
+*.zip
+*.jar
+*.class
+uploads/
+local/

@@ -1,0 +1,48 @@
+server:
+  port: ${HMDP_PORT:8081}
+spring:
+  application:
+    name: hmdp-pro
+  datasource:
+    driver-class-name: com.mysql.jdbc.Driver
+    url: ${HMDP_MYSQL_URL:jdbc:mysql://127.0.0.1:3306/hmdp_dev?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=UTF-8}
+    username: ${HMDP_MYSQL_USER:root}
+    password: ${HMDP_MYSQL_PASSWORD:}
+  redis:
+    host: ${HMDP_REDIS_HOST:127.0.0.1}
+    port: ${HMDP_REDIS_PORT:6379}
+    password: ${HMDP_REDIS_PASSWORD:}
+    database: ${HMDP_REDIS_DB:0}
+    lettuce:
+      pool:
+        max-active: 10
+        max-idle: 10
+        min-idle: 1
+        time-between-eviction-runs: 10s
+  jackson:
+    default-property-inclusion: non_null # JSON处理时忽略非空字段
+mybatis-plus:
+  type-aliases-package: com.hmdp.entity # 别名扫描包
+# ===== RocketMQ 消息队列 =====
+rocketmq:
+  name-server: ${HMDP_ROCKETMQ_NAMESRV:127.0.0.1:9876}
+  consumer:
+    # 超过次数后由 RocketMQ 投递到 %DLQ%<consumer-group>，需配合 Broker 运维查看
+    max-reconsume-times: 16
+canal:
+  # Canal 是可选的缓存驱逐链路；未部署 Canal 时保持关闭，避免应用启动依赖该 Topic
+  enabled: ${HMDP_CANAL_ENABLED:false}
+  consumer:
+    max-reconsume-times: 16
+# ===== 秒杀方案：A=入口预扣+事务消息；B=限流入队+消费者校验 =====
+seckill:
+  mode: ${HMDP_SECKILL_MODE:A}
+  # 二级限流第二层：业务滑动窗口（第一层在 OpenResty 网关令牌桶）
+  rate-limit:
+    sliding-window:
+      enabled: true
+      window-ms: 1000      # 窗口 1 秒
+      max-requests: 5      # 同一用户窗口内最多 5 次秒杀请求
+logging:
+  level:
+    com.hmdp: info
